@@ -1,0 +1,16 @@
+{
+  "name": "Dawa Saathi",
+  "short_name": "Dawa Saathi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b5d4b",
+  "theme_color": "#0b5d4b",
+  "icons": [
+    {
+      "src": "./icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
