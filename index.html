@@ -2,1599 +2,591 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f6e5c" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Dawa Saathi" />
   <title>Dawa Saathi · दवा साथी</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp Hindi -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              DEFAULT: '#0f6e5c',
-              dark: '#0a5143',
-              light: '#e6f4f1',
-              mid: '#158a74',
-              accent: '#f59e0b'
-            }
-          },
-          fontFamily: {
-            sans: ['"Noto Sans Devanagari"', '"Inter"', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    body {
-      font-family: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
-      background-color: #f3f7f6;
-      color: #132a25;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Smooth modal transitions */
-    .fade-in {
-      animation: fadeIn 0.18s ease-out forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Pulsing alarm bell animation */
-    @keyframes ringBell {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      10%, 30%, 50%, 70%, 90% { transform: rotate(-14deg) scale(1.08); }
-      20%, 40%, 60%, 80% { transform: rotate(14deg) scale(1.08); }
-    }
-    .animate-ring {
-      animation: ringBell 1.2s ease-in-out infinite;
-    }
-
-    /* Print / PDF Styles */
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-only {
-        display: block !important;
-      }
-      .print-card {
-        border: 1px solid #cbd5e1 !important;
-        box-shadow: none !important;
-        break-inside: avoid;
-      }
-    }
-    .print-only {
-      display: none;
-    }
-
-    /* Hide scrollbar cleanly on chip rows */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f7f6; }
+    .modal-backdrop { background: rgba(0, 0, 0, 0.55); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- ==================== GLOBAL TOAST (UNDO / INFO) ==================== -->
-  <div id="toast-container" class="no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md pointer-events-none hidden">
-    <div class="pointer-events-auto bg-slate-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between gap-3 border border-slate-700">
-      <span id="toast-message" class="text-sm font-medium leading-snug"></span>
-      <button id="toast-undo-btn" class="hidden shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-xl transition">
-        पूर्ववत (Undo)
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MAIN APP HEADER ==================== -->
-  <header class="no-print bg-brand text-white sticky top-0 z-40 shadow-md">
-    <div class="max-w-lg mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
-      <!-- Left: Logo + Title + Email -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
-          <!-- Custom Medical Shield/Pill SVG Icon -->
-          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="M9 12h6"/>
-            <path d="M12 9v6"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight truncate">
-            Dawa Saathi · दवा साथी
-          </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-100 font-medium truncate">
-            rsssikar1975@gmail.com
-          </p>
+<body class="min-h-screen pb-24 text-slate-800">
+  <!-- Header -->
+  <header class="bg-[#0f6e5c] text-white px-4 py-3 sticky top-0 z-30 shadow">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-lg">+</div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">Dawa Saathi · दवा साथी</h1>
+          <p id="headerSubtitle" class="text-[11px] text-emerald-100">मरीज़ प्रोफ़ाइल सेट करें</p>
         </div>
       </div>
-
-      <!-- Right: Action Buttons -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openView('history')" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-[11px] font-bold px-2.5 py-2 rounded-xl border border-white/20 flex flex-col items-center leading-tight">
-          <span>मरीज़ फ़ाइल</span>
-        </button>
-        <button onclick="openView('parchi')" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-[11px] font-bold px-2.5 py-2 rounded-xl border border-white/20 flex flex-col items-center leading-tight">
-          <span>पर्ची देखें</span>
-        </button>
-        <button onclick="openView('settings')" aria-label="सेटिंग्स" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white p-2 rounded-xl border border-white/20">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-        </button>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button onclick="openModal('patientModal')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-full">मरीज़ फ़ाइल</button>
+        <button onclick="openModal('cardsModal')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-full">कार्ड / PDF</button>
+        <button onclick="openModal('slipsModal')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-full">पर्ची देखें</button>
+        <button onclick="openModal('settingsModal')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-full">⚙</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== VIEW 1: HOME (TODAY'S SCHEDULE) ==================== -->
-  <main id="view-home" class="no-print flex-1 max-w-lg w-full mx-auto px-3.5 pt-3 pb-28 fade-in">
-    <!-- Status Bar -->
-    <div class="flex items-center justify-between gap-2 mb-3">
-      <div class="flex items-center gap-2">
-        <span id="today-date-badge" class="text-xs font-bold bg-emerald-100 text-brand-dark px-2.5 py-1 rounded-full"></span>
-        <span id="active-count-badge" class="text-xs font-semibold bg-white border border-slate-200 text-slate-600 px-2.5 py-1 rounded-full"></span>
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+    <!-- Status & Quick Actions -->
+    <section class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span id="todayBadge" class="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full font-medium"></span>
+        <span id="activeBadge" class="bg-white border px-3 py-1 rounded-full">0 चालू दवाएं</span>
       </div>
-      <button onclick="triggerTestAlarm()" class="text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-full flex items-center gap-1 transition">
-        <span>🔔 अलार्म टेस्ट</span>
-      </button>
-    </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="sendCaretakerWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+          WhatsApp रिपोर्ट
+        </button>
+        <button onclick="testAlarm()" class="bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full">
+          🔔 अलार्म टेस्ट
+        </button>
+      </div>
+    </section>
 
-    <!-- Grouped Medicine List Container -->
-    <div id="schedule-container" class="space-y-4"></div>
+    <!-- Emergency Phone Strip -->
+    <section id="emergencyStrip" class="bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <span id="emergencyLabel" class="text-xs font-semibold text-rose-900">ज़रूरी नंबर:</span>
+      <div id="emergencyLinks" class="flex flex-wrap gap-2"></div>
+    </section>
 
-    <!-- Final Button: पूरा कोर्स समाप्त (Only shown when active medicines exist) -->
-    <div id="complete-course-wrapper" class="mt-6 hidden">
-      <button onclick="openCompleteCourseConfirm()" class="w-full py-3.5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-[0.99] text-rose-700 border-2 border-rose-200 font-extrabold text-base flex items-center justify-center gap-2 shadow-sm transition">
-        <span>✅ पूरा कोर्स समाप्त</span>
+    <!-- Medicines List -->
+    <section id="medicineList" class="space-y-3"></section>
+
+    <!-- Complete Course Card -->
+    <section class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center space-y-1">
+      <button onclick="completeAllCourse()" class="w-full py-2.5 rounded-xl bg-white border border-rose-300 text-rose-700 font-bold text-sm">
+        ✓ पूरा कोर्स समाप्त
       </button>
-      <p class="text-[11px] text-center text-slate-500 mt-1.5">
-        यह बटन शेष सभी चालू दवाओं को सुरक्षित रूप से हिस्ट्री में भेज देगा।
-      </p>
-    </div>
+      <p class="text-[11px] text-rose-700">यह बटन शेष सभी चालू दवाओं को सुरक्षित रूप से हिस्ट्री में भेज देगा।</p>
+    </section>
   </main>
 
-  <!-- Floating "+ नई दवा जोड़ें" Button (Only on Home View) -->
-  <div id="fab-add" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4 flex justify-center pointer-events-none">
-    <button onclick="openAddEditModal()" class="pointer-events-auto bg-brand hover:bg-brand-dark active:scale-95 text-white font-extrabold text-base px-6 py-3.5 rounded-full shadow-xl border-2 border-white/30 flex items-center gap-2 transition">
-      <span class="text-xl leading-none">+</span>
-      <span>नई दवा जोड़ें</span>
-    </button>
+  <!-- Floating Add Button -->
+  <button onclick="openMedModal()" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#0f6e5c] hover:bg-[#0b5446] text-white font-semibold text-sm px-6 py-3 rounded-full shadow-lg z-20">
+    + नई दवा जोड़ें
+  </button>
+
+  <!-- Patient Profile, History & Emergency Contacts Modal -->
+  <div id="patientModal" class="fixed inset-0 modal-backdrop hidden z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">मरीज़ फ़ाइल, हिस्ट्री व ज़रूरी नंबर</h2>
+        <button onclick="closeModal('patientModal')" class="text-slate-500 text-lg">✕</button>
+      </div>
+      <input id="pName" placeholder="मरीज़ का नाम" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="pAge" placeholder="उम्र / लिंग" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="pBlood" placeholder="ब्लड ग्रुप (जैसे O+)" class="border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <input id="pAllergies" placeholder="एलर्जी (दवा / खाना)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <textarea id="pHistory" rows="3" placeholder="पुरानी बीमारियाँ / मेडिकल हिस्ट्री / डॉक्टर नोट्स" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+
+      <div class="border-t pt-3 space-y-2">
+        <h3 class="font-semibold text-sm">ज़रूरी फ़ोन नंबर</h3>
+        <input id="cDoctor" placeholder="डॉक्टर का फ़ोन नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="cFamily" placeholder="परिवार / इमरजेंसी नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="cAmbulance" placeholder="एम्बुलेंस / अस्पताल (जैसे 108)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <button onclick="savePatient()" class="w-full bg-[#0f6e5c] text-white py-2.5 rounded-xl font-semibold text-sm">सेव करें</button>
+    </div>
   </div>
 
-  <!-- ==================== VIEW 2: मरीज़ फ़ाइल (HISTORY / ACTIVE) ==================== -->
-  <section id="view-history" class="no-print hidden flex-1 max-w-lg w-full mx-auto px-3.5 pt-3 pb-16 fade-in">
-    <!-- Top Back Bar -->
-    <div class="flex items-center justify-between mb-3">
-      <button onclick="openView('home')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-sm px-3.5 py-2 rounded-xl shadow-sm transition">
-        <span>← वापस (Back)</span>
-      </button>
-      <h2 class="text-base font-extrabold text-brand-dark">मरीज़ फ़ाइल व हिस्ट्री</h2>
-    </div>
-
-    <!-- Tabs -->
-    <div class="grid grid-cols-2 gap-2 bg-slate-200/80 p-1 rounded-2xl mb-4">
-      <button id="tab-hist-active" onclick="switchHistoryTab('active')" class="py-2.5 rounded-xl font-extrabold text-sm transition bg-white text-brand-dark shadow-sm">
-        चालू दवाएं
-      </button>
-      <button id="tab-hist-past" onclick="switchHistoryTab('past')" class="py-2.5 rounded-xl font-extrabold text-sm transition text-slate-600">
-        पुरानी दवाएं / हिस्ट्री
-      </button>
-    </div>
-
-    <!-- List Container -->
-    <div id="history-list-container" class="space-y-3"></div>
-  </section>
-
-  <!-- ==================== VIEW 3: पर्ची देखें (PRINT / PDF VIEW) ==================== -->
-  <section id="view-parchi" class="hidden flex-1 max-w-lg w-full mx-auto px-3.5 pt-3 pb-16 fade-in">
-    <!-- Controls (Hidden on Print) -->
-    <div class="no-print flex items-center justify-between gap-2 mb-3">
-      <button onclick="openView('home')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-sm px-3.5 py-2 rounded-xl shadow-sm transition">
-        <span>← वापस (Back)</span>
-      </button>
-      <button onclick="window.print()" class="bg-brand hover:bg-brand-dark text-white font-extrabold text-sm px-4 py-2 rounded-xl shadow-sm flex items-center gap-1.5 transition">
-        <span>🖨️ प्रिंट / PDF सेव</span>
-      </button>
-    </div>
-
-    <div class="no-print flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 mb-3">
-      <span class="text-sm font-bold text-slate-700">पुरानी दवाएं (हिस्ट्री) भी दिखाएं</span>
-      <input type="checkbox" id="parchi-include-history" onchange="renderParchi()" class="w-5 h-5 accent-brand rounded cursor-pointer" />
-    </div>
-
-    <!-- Printable Document Area -->
-    <div id="parchi-sheet" class="bg-white rounded-2xl border border-slate-300 shadow-sm p-4 sm:p-5 print-card">
-      <div class="flex items-start justify-between border-b-2 border-brand pb-3 mb-4">
-        <div>
-          <h2 class="text-xl font-extrabold text-brand">Dawa Saathi · दवा साथी</h2>
-          <p class="text-xs font-semibold text-slate-600 mt-0.5">rsssikar1975@gmail.com</p>
-        </div>
-        <div class="text-right">
-          <p class="text-xs font-bold text-slate-700">मरीज़ दवा पर्ची (Dossier)</p>
-          <p id="parchi-date" class="text-[11px] text-slate-500 mt-0.5"></p>
-        </div>
+  <!-- Aadhaar / RGHS / ECHS Cards + Photo + PDF Modal -->
+  <div id="cardsModal" class="fixed inset-0 modal-backdrop hidden z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">Aadhaar, RGHS व ECHS कार्ड (फ़ोटो + PDF)</h2>
+        <button onclick="closeModal('cardsModal')" class="text-slate-500 text-lg">✕</button>
       </div>
-
-      <div id="parchi-content" class="space-y-4"></div>
-
-      <div class="mt-6 pt-3 border-t border-slate-200 text-[11px] text-slate-500 flex justify-between">
-        <span>ऑफ़लाइन सुरक्षित रिकॉर्ड — Dawa Saathi</span>
-        <span>कृपया डॉक्टर की सलाह अनुसार दवा लें</span>
-      </div>
+      <p class="text-xs text-slate-600">हार्ड कॉपी के लिए <strong>ई-मित्र को PDF भेजें</strong> दबाएं (फ़ोन का Share मेन्यू खुलेगा या PDF डाउनलोड होकर WhatsApp खुलेगा)।</p>
+      <div id="cardsList" class="space-y-3"></div>
     </div>
-  </section>
+  </div>
 
-  <!-- ==================== VIEW 4: SETTINGS ==================== -->
-  <section id="view-settings" class="no-print hidden flex-1 max-w-lg w-full mx-auto px-3.5 pt-3 pb-16 fade-in">
-    <div class="flex items-center justify-between mb-4">
-      <button onclick="openView('home')" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-extrabold text-sm px-3.5 py-2 rounded-xl shadow-sm transition">
-        <span>← वापस (Back)</span>
-      </button>
-      <h2 class="text-base font-extrabold text-brand-dark">सेटिंग्स व अलार्म</h2>
+  <!-- Prescription Slips Gallery Modal -->
+  <div id="slipsModal" class="fixed inset-0 modal-backdrop hidden z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">डॉक्टर की पर्ची (फ़ोटो गैलरी)</h2>
+        <button onclick="closeModal('slipsModal')" class="text-slate-500 text-lg">✕</button>
+      </div>
+      <input type="file" accept="image/*" multiple onchange="uploadSlips(event)" class="text-sm" />
+      <div id="slipsGrid" class="grid grid-cols-2 gap-3"></div>
     </div>
+  </div>
 
-    <div class="space-y-3">
-      <!-- Alarm Test Card -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <h3 class="text-base font-extrabold text-slate-800 mb-1">🔔 अलार्म व आवाज़ सेटिंग</h3>
-        <p class="text-xs text-slate-500 mb-3">15 सेकंड की घंटी और हिंदी आवाज़ सूचना जांचें।</p>
-        <div class="flex items-center justify-between py-2 border-t border-slate-100">
-          <span class="text-sm font-bold text-slate-700">हिंदी ऑटो-वॉइस (Auto TTS)</span>
-          <input type="checkbox" id="setting-auto-voice" onchange="saveSettingsFromUI()" class="w-5 h-5 accent-brand cursor-pointer" />
-        </div>
-        <button onclick="triggerTestAlarm()" class="mt-2 w-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm py-3 rounded-xl shadow-sm transition">
-          🔔 अलार्म टेस्ट करें (15 सेकंड)
-        </button>
+  <!-- Settings, WhatsApp & Backup Modal -->
+  <div id="settingsModal" class="fixed inset-0 modal-backdrop hidden z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">सेटिंग्स, WhatsApp व बैकअप</h2>
+        <button onclick="closeModal('settingsModal')" class="text-slate-500 text-lg">✕</button>
       </div>
-
-      <!-- Default Slot Times -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <h3 class="text-base font-extrabold text-slate-800 mb-1">⏰ डिफ़ॉल्ट समय (इनबिल्ट अलार्म)</h3>
-        <p class="text-xs text-slate-500 mb-3">अगर दवा जोड़ते समय अलग टाइम न डालें, तो ये समय काम करेंगे।</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <label class="block">
-            <span class="text-xs font-bold text-slate-600">सुबह</span>
-            <input type="time" id="def-time-morning" onchange="saveSettingsFromUI()" class="mt-1 w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold" />
-          </label>
-          <label class="block">
-            <span class="text-xs font-bold text-slate-600">दोपहर</span>
-            <input type="time" id="def-time-afternoon" onchange="saveSettingsFromUI()" class="mt-1 w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold" />
-          </label>
-          <label class="block">
-            <span class="text-xs font-bold text-slate-600">शाम</span>
-            <input type="time" id="def-time-evening" onchange="saveSettingsFromUI()" class="mt-1 w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold" />
-          </label>
-          <label class="block">
-            <span class="text-xs font-bold text-slate-600">रात</span>
-            <input type="time" id="def-time-night" onchange="saveSettingsFromUI()" class="mt-1 w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold" />
-          </label>
-        </div>
-      </div>
-
-      <!-- Backup & Export -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <h3 class="text-base font-extrabold text-slate-800 mb-1">💾 ऑफ़लाइन बैकअप (JSON)</h3>
-        <p class="text-xs text-slate-500 mb-3">सभी चालू दवाएं, हिस्ट्री और फ़ोटो आपके फ़ोन में सुरक्षित हैं।</p>
-        <button onclick="exportBackupJSON()" class="w-full bg-brand-light hover:bg-emerald-100 text-brand-dark border border-emerald-300 font-extrabold text-sm py-2.5 rounded-xl transition">
-          बैकअप फ़ाइल डाउनलोड करें
-        </button>
-      </div>
-
-      <!-- Standalone App Tip (Hide Chrome Top Bar) -->
-      <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4">
-        <h3 class="text-sm font-extrabold text-brand-dark mb-1">📱 क्रोम की ऊपरी लाइन कैसे हटाएं?</h3>
-        <p class="text-xs text-slate-700 leading-relaxed">
-          Chrome मेनू (<strong>⋮</strong>) दबाएं → <strong>"Add to Home screen" / "Install app"</strong> चुनें। जब `manifest.json` (`"display": "standalone"`) लाइव हो जाएगा, तो यह ऐप बिना एड्रेस बार के बिल्कुल प्रोफेशनल मोबाइल ऐप की तरह खुलेगा।
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== MODAL: + नई दवा जोड़ें / संपादित करें ==================== -->
-  <div id="modal-medicine" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg max-h-[94vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden fade-in">
-      <!-- Modal Sticky Top Bar with BACK button -->
-      <div class="bg-brand text-white px-4 py-3 flex items-center justify-between shrink-0">
-        <button onclick="closeAddEditModal()" class="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white font-extrabold text-sm px-3 py-1.5 rounded-xl transition">
-          <span>← वापस</span>
-        </button>
-        <h2 id="modal-med-title" class="text-base font-extrabold">+ नई दवा जोड़ें</h2>
-        <div class="w-16"></div>
-      </div>
-
-      <!-- Scrollable Form Body -->
-      <div class="p-4 overflow-y-auto space-y-4">
-        <input type="hidden" id="form-med-id" />
-
-        <!-- 1. Medicine Name -->
-        <div>
-          <label class="block text-sm font-extrabold text-slate-800 mb-1.5">दवा का नाम *</label>
-          <input id="form-name" type="text" placeholder="जैसे: Disprin / Paracetamol" class="w-full text-base font-bold border-2 border-slate-300 focus:border-brand focus:ring-2 focus:ring-emerald-100 rounded-2xl px-3.5 py-3 outline-none transition" />
-        </div>
-
-        <!-- 2. Split Row: प्रकार (Left) | नियम (Right) -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-sm font-extrabold text-slate-800 mb-1.5">प्रकार (चुनें)</label>
-            <button type="button" onclick="openPicker('type')" class="w-full text-left bg-emerald-50/70 hover:bg-emerald-50 border-2 border-emerald-300 rounded-2xl px-3 py-3 flex items-center justify-between transition">
-              <span id="form-type-label" class="text-base font-extrabold text-brand-dark truncate">टैबलेट</span>
-              <span class="text-brand text-xs">▼</span>
-            </button>
-          </div>
-          <div>
-            <label class="block text-sm font-extrabold text-slate-800 mb-1.5">खाने का नियम</label>
-            <button type="button" onclick="openPicker('rule')" class="w-full text-left bg-amber-50/80 hover:bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-3 flex items-center justify-between transition">
-              <span id="form-rule-label" class="text-base font-extrabold text-amber-900 truncate">खाने के बाद</span>
-              <span class="text-amber-700 text-xs">▼</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 3. समय (Slot) Popup Trigger -->
-        <div>
-          <label class="block text-sm font-extrabold text-slate-800 mb-1.5">समय (कब लेनी है)</label>
-          <button type="button" onclick="openPicker('slot')" class="w-full text-left bg-white hover:bg-slate-50 border-2 border-brand/50 rounded-2xl px-3.5 py-3 flex items-center justify-between transition shadow-sm">
-            <div>
-              <div id="form-slot-summary" class="text-base font-extrabold text-brand-dark">सुबह (08:00)</div>
-              <div class="text-[11px] font-semibold text-slate-500">टैप करके बदलें (चारों बार / ज़रूरत पर / घंटेवार)</div>
-            </div>
-            <span class="bg-brand-light text-brand-dark font-bold text-xs px-2.5 py-1 rounded-xl">बदलें</span>
-          </button>
-        </div>
-
-        <!-- 4. अंतराल (Day Gap) -->
-        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-          <label class="block text-sm font-extrabold text-slate-800 mb-2">अंतराल (कितने दिन के गैप में)</label>
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5">
-            <button type="button" data-gap="1" onclick="setGapDays(1)" class="gap-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">रोज़ाना (1)</button>
-            <button type="button" data-gap="2" onclick="setGapDays(2)" class="gap-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">हर 2 दिन</button>
-            <button type="button" data-gap="3" onclick="setGapDays(3)" class="gap-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">हर 3 दिन</button>
-            <button type="button" data-gap="5" onclick="setGapDays(5)" class="gap-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">हर 5 दिन</button>
-            <button type="button" data-gap="7" onclick="setGapDays(7)" class="gap-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">सप्ताह में 1 (7)</button>
-          </div>
-          <div class="mt-2 flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-600">अपना दिन डालें:</span>
-            <input id="form-gap-days" type="number" min="1" max="90" value="1" oninput="highlightGapChips()" class="w-20 text-center text-sm font-extrabold border-2 border-slate-300 rounded-xl py-1.5 bg-white" />
-            <span class="text-xs font-bold text-slate-600">दिन</span>
-          </div>
-        </div>
-
-        <!-- 5. Dose & Stock -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-sm font-extrabold text-slate-800 mb-1.5">मात्रा (Dose)</label>
-            <input id="form-dose" type="text" value="1" placeholder="जैसे: 1 या 5 ml" class="w-full text-base font-bold border-2 border-slate-300 rounded-2xl px-3.5 py-2.5 outline-none focus:border-brand" />
-          </div>
-          <div>
-            <label class="block text-sm font-extrabold text-slate-800 mb-1.5">बाकी स्टॉक</label>
-            <input id="form-stock" type="number" min="0" value="10" placeholder="जैसे: 15" class="w-full text-base font-bold border-2 border-slate-300 rounded-2xl px-3.5 py-2.5 outline-none focus:border-brand" />
-          </div>
-        </div>
-
-        <!-- 6. अवधि (Per-Medicine Duration) -->
-        <div class="bg-emerald-50/50 rounded-2xl p-3 border border-emerald-200">
-          <label class="block text-sm font-extrabold text-slate-800 mb-2">अवधि (कोर्स कितने दिन का है)</label>
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5">
-            <button type="button" data-dur="1" onclick="setDurationDays(1)" class="dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">1 दिन</button>
-            <button type="button" data-dur="2" onclick="setDurationDays(2)" class="dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">2 दिन</button>
-            <button type="button" data-dur="3" onclick="setDurationDays(3)" class="dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">3 दिन</button>
-            <button type="button" data-dur="5" onclick="setDurationDays(5)" class="dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">5 दिन</button>
-            <button type="button" data-dur="7" onclick="setDurationDays(7)" class="dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">7 दिन</button>
-            <button type="button" data-dur="15" onclick="setDurationDays(15)" class="dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">15 दिन</button>
-            <button type="button" data-dur="30" onclick="setDurationDays(30)" class="dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition">30 दिन</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5 mt-2">
-            <label class="block">
-              <span class="text-[11px] font-bold text-slate-600">शुरू की तारीख</span>
-              <input id="form-start-date" type="date" onchange="updateEndDatePreview()" class="mt-0.5 w-full text-xs font-bold border-2 border-slate-300 rounded-xl px-2 py-2 bg-white" />
-            </label>
-            <label class="block">
-              <span class="text-[11px] font-bold text-slate-600">कुल दिन (कस्टम)</span>
-              <input id="form-duration-days" type="number" min="1" max="365" value="5" oninput="highlightDurChips(); updateEndDatePreview()" class="mt-0.5 w-full text-xs font-bold border-2 border-slate-300 rounded-xl px-2.5 py-2 bg-white" />
-            </label>
-          </div>
-          <p id="form-end-date-preview" class="text-xs font-bold text-brand-dark mt-2"></p>
-        </div>
-
-        <!-- 7. नियम / आवाज़ टैग (Voice Tag ONLY inside Rule box, optional) -->
-        <div class="bg-amber-50/60 rounded-2xl p-3 border border-amber-200">
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-sm font-extrabold text-amber-950">नियम / आवाज़ टैग (वैकल्पिक)</label>
-            <span class="text-[10px] font-bold bg-white text-amber-800 px-2 py-0.5 rounded-full border border-amber-300">रिकॉर्डिंग ज़रूरी नहीं</span>
-          </div>
-          <input id="form-voice-note" type="text" placeholder="ऑटो आवाज़ बनेगी या अपना संदेश लिखें..." class="w-full text-sm font-bold border-2 border-amber-300 rounded-xl px-3 py-2 bg-white outline-none focus:border-amber-500" />
-          <div class="flex gap-2 mt-2">
-            <button type="button" onclick="previewVoiceTag()" class="flex-1 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold py-2 rounded-xl transition flex items-center justify-center gap-1">
-              <span>🔊 आवाज़ सुनें (Auto)</span>
-            </button>
-            <button type="button" id="btn-voice-dictate" onclick="startVoiceInput()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold py-2 rounded-xl transition flex items-center justify-center gap-1">
-              <span>🎙️ बोलकर लिखें</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 8. स्ट्रिप फ़ोटो (Camera + Gallery) -->
-        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
-          <label class="block text-sm font-extrabold text-slate-800 mb-2">स्ट्रिप फ़ोटो (वैकल्पिक)</label>
-          <div class="flex items-center gap-3">
-            <div id="form-photo-preview-box" class="w-16 h-16 rounded-2xl bg-white border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
-              <!-- Default Pill SVG -->
-              <svg class="w-8 h-8 text-brand/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/>
-                <line x1="9.5" y1="8.5" x2="14.5" y2="15.5"/>
-              </svg>
-            </div>
-            <div class="flex-1 grid grid-cols-2 gap-2">
-              <label class="cursor-pointer bg-brand hover:bg-brand-dark text-white text-xs font-extrabold py-2.5 px-2 rounded-xl text-center transition">
-                <span>📷 कैमरा से लें</span>
-                <input type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="hidden" />
-              </label>
-              <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-800 border-2 border-slate-300 text-xs font-extrabold py-2.5 px-2 rounded-xl text-center transition">
-                <span>🖼️ गैलरी से</span>
-                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
-              </label>
-            </div>
-          </div>
-          <div id="form-photo-actions" class="hidden flex gap-2 mt-2 justify-end">
-            <button type="button" onclick="removeFormPhoto()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1 rounded-xl">
-              फ़ोटो हटाएं
-            </button>
-          </div>
-        </div>
-
-        <!-- Save & Delete Buttons -->
-        <div class="pt-1 flex flex-col gap-2">
-          <button type="button" onclick="saveMedicine()" class="w-full bg-brand hover:bg-brand-dark active:scale-[0.99] text-white font-extrabold text-base py-3.5 rounded-2xl shadow-lg transition">
-            ✅ दवा सेव करें
-          </button>
-          <button type="button" id="btn-delete-med" onclick="deleteCurrentMedicine()" class="hidden w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-sm py-2.5 rounded-2xl transition">
-            🗑️ इस दवा को हटाएं (Delete)
-          </button>
-        </div>
+      <label class="block text-xs font-medium">केयरटेकर WhatsApp नंबर (जैसे 9198XXXXXXXX)</label>
+      <input id="sCaretaker" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="9198..." />
+      <label class="block text-xs font-medium">ई-मित्र WhatsApp नंबर (PDF भेजने के लिए)</label>
+      <input id="sEmitra" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="9198..." />
+      <button onclick="saveSettings()" class="w-full bg-[#0f6e5c] text-white py-2.5 rounded-xl font-semibold text-sm">सेटिंग्स सेव करें</button>
+      <div class="flex gap-2 pt-2">
+        <button onclick="exportBackup()" class="flex-1 bg-slate-800 text-white py-2 rounded-lg text-xs font-semibold">बैकअप डाउनलोड</button>
+        <label class="flex-1 bg-slate-200 text-slate-800 py-2 rounded-lg text-xs font-semibold text-center cursor-pointer">
+          रिस्टोर (JSON)
+          <input type="file" accept="application/json" onchange="importBackup(event)" class="hidden" />
+        </label>
       </div>
     </div>
   </div>
 
-  <!-- ==================== SUB-POPUP PICKERS (TYPE / RULE / SLOT) ==================== -->
-  <div id="modal-picker" class="no-print hidden fixed inset-0 z-[70] bg-slate-900/65 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden fade-in">
-      <div class="bg-brand text-white px-4 py-3 flex items-center justify-between">
-        <button onclick="closePicker()" class="text-xs font-extrabold bg-white/15 px-3 py-1.5 rounded-xl">← वापस</button>
-        <h3 id="picker-title" class="text-base font-extrabold">चुनें</h3>
-        <div class="w-14"></div>
+  <!-- Add / Edit Medicine Modal -->
+  <div id="medModal" class="fixed inset-0 modal-backdrop hidden z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-base">दवा जोड़ें / संपादन</h2>
+        <button onclick="closeModal('medModal')" class="text-slate-500 text-lg">✕</button>
       </div>
-      <div id="picker-body" class="p-4 max-h-[70vh] overflow-y-auto space-y-2"></div>
+      <input type="hidden" id="mId" />
+      <input id="mName" placeholder="दवा का नाम (जैसे Disprin Tablet)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="mTime" type="time" value="08:00" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="mStock" type="number" value="5" placeholder="बाकी स्टॉक" class="border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <input id="mRule" placeholder="नियम / मात्रा (जैसे खाली पेट · मात्रा: 1)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <label class="block text-xs font-medium">दवा की फ़ोटो (वैकल्पिक)</label>
+      <input id="mPhoto" type="file" accept="image/*" class="text-xs" />
+      <button onclick="saveMedicine()" class="w-full bg-[#0f6e5c] text-white py-2.5 rounded-xl font-semibold text-sm">दवा सेव करें</button>
     </div>
   </div>
 
-  <!-- ==================== CONFIRMATION MODAL (COMPLETE COURSE / DELETE) ==================== -->
-  <div id="modal-confirm" class="no-print hidden fixed inset-0 z-[80] bg-slate-900/65 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center fade-in">
-      <div class="text-3xl mb-2" id="confirm-icon">⚠️</div>
-      <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-1.5"></h3>
-      <p id="confirm-text" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeConfirmModal()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm transition">
-          रद्द करें
-        </button>
-        <button id="confirm-ok-btn" class="py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm transition">
-          हाँ, करें
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== FULL-SCREEN 15-SECOND ALARM OVERLAY ==================== -->
-  <div id="modal-alarm" class="no-print hidden fixed inset-0 z-[100] bg-gradient-to-b from-brand-dark via-brand to-emerald-950 text-white flex flex-col items-center justify-between p-6 text-center">
-    <div class="pt-6">
-      <span class="inline-block bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-1.5 rounded-full uppercase tracking-wider shadow">
-        दवा का समय हो गया है
-      </span>
-      <p id="alarm-countdown" class="text-xs text-emerald-200 font-bold mt-2">घंटी बज रही है (15 सेकंड)</p>
-    </div>
-
-    <div class="flex flex-col items-center">
-      <div class="w-28 h-28 rounded-full bg-white/15 border-4 border-amber-300 flex items-center justify-center mb-5 shadow-2xl animate-ring">
-        <span class="text-6xl">🔔</span>
-      </div>
-      <h2 id="alarm-med-name" class="text-3xl font-extrabold tracking-tight mb-1">Disprin</h2>
-      <p id="alarm-med-type" class="text-lg font-bold text-emerald-100 mb-3">Tablet · 1 मात्रा</p>
-      <div class="bg-white/15 backdrop-blur rounded-2xl px-5 py-3 border border-white/25 max-w-xs">
-        <p id="alarm-med-rule" class="text-base font-extrabold text-amber-200">सुबह · खाली पेट</p>
-      </div>
-    </div>
-
-    <div class="w-full max-w-sm space-y-3 pb-4">
-      <button onclick="stopAlarmAndMarkTaken()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-lg py-4 rounded-2xl shadow-xl transition active:scale-95">
-        ✅ रोकें / दवा ले ली
-      </button>
-      <button onclick="snoozeAlarm()" class="w-full bg-white/20 hover:bg-white/30 text-white border-2 border-white/40 font-extrabold text-base py-3.5 rounded-2xl transition active:scale-95">
-        ⏰ स्नूज़ (5 मिनट बाद)
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
   <script>
-    // ---------- Constants ----------
-    const STORAGE_KEY = 'dawa_saathi_v2_data';
-    const SETTINGS_KEY = 'dawa_saathi_v2_settings';
-
-    const MEDICINE_TYPES = [
-      { id: 'Tablet', hi: 'टैबलेट', en: 'Tablet' },
-      { id: 'Capsule', hi: 'कैप्सूल', en: 'Capsule' },
-      { id: 'Syrup', hi: 'सिरप', en: 'Syrup' },
-      { id: 'Sachet', hi: 'सैशे', en: 'Sachet' },
-      { id: 'Drops', hi: 'ड्रॉप', en: 'Drops' },
-      { id: 'Cream', hi: 'क्रीम / मलहम', en: 'Cream' },
-      { id: 'Injection', hi: 'इंजेक्शन', en: 'Injection' }
+    const STATE_KEY = 'dawa_saathi_complete_v1';
+    const CARDS = [
+      { id: 'aadhaar', label: 'Aadhaar Card (आधार कार्ड)' },
+      { id: 'rghs', label: 'RGHS Card' },
+      { id: 'echs', label: 'ECHS Card' }
     ];
 
-    const SLOT_DEFS = [
-      { id: 'morning', label: 'सुबह', key: 'morning' },
-      { id: 'afternoon', label: 'दोपहर', key: 'afternoon' },
-      { id: 'evening', label: 'शाम', key: 'evening' },
-      { id: 'night', label: 'रात', key: 'night' }
-    ];
+    let state = loadState();
+    let db = null;
 
-    const DEFAULT_SETTINGS = {
-      autoVoice: true,
-      defaultTimes: {
-        morning: '08:00',
-        afternoon: '13:30',
-        evening: '18:30',
-        night: '21:30'
-      }
-    };
-
-    // ---------- Global State ----------
-    let state = {
-      medicines: [],
-      historyTab: 'active'
-    };
-    let settings = { ...DEFAULT_SETTINGS };
-
-    // Form temporary state
-    let formState = {
-      typeId: 'Tablet',
-      rule: 'खाने के बाद',
-      slotMode: 'slots', // 'slots' | 'all4' | 'sos' | 'hourly'
-      selectedSlots: ['morning'],
-      customTimes: { morning: '', afternoon: '', evening: '', night: '' },
-      hourlyGap: 6,
-      photoData: null
-    };
-
-    // Alarm state
-    let audioCtx = null;
-    let alarmInterval = null;
-    let alarmCountdownTimer = null;
-    let activeAlarmMedId = null;
-    let activeAlarmSlot = null;
-    let lastCheckedMinute = '';
-    let undoCallback = null;
-    let toastTimer = null;
-
-    // ---------- Utilities ----------
-    function getTodayISO() {
-      const d = new Date();
-      return d.toISOString().split('T')[0];
-    }
-
-    function addDaysISO(dateStr, days) {
-      const d = new Date(dateStr + 'T00:00:00');
-      d.setDate(d.getDate() + Math.max(0, days - 1));
-      return d.toISOString().split('T')[0];
-    }
-
-    function formatDateHI(dateStr) {
-      if (!dateStr) return '';
-      const d = new Date(dateStr + 'T00:00:00');
-      return d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    }
-
-    function daysElapsed(startDate) {
-      const s = new Date(startDate + 'T00:00:00');
-      const t = new Date(getTodayISO() + 'T00:00:00');
-      const diff = Math.floor((t - s) / 86400000) + 1;
-      return Math.max(1, diff);
-    }
-
-    function getTypeDisplay(typeId) {
-      const found = MEDICINE_TYPES.find(t => t.id === typeId);
-      return found ? found.hi : typeId;
-    }
-
-    function getSlotTime(med, slotId) {
-      if (med.customTimes && med.customTimes[slotId]) return med.customTimes[slotId];
-      return settings.defaultTimes[slotId] || '08:00';
-    }
-
-    function buildAutoFrequencyText(med) {
-      if (med.slotMode === 'sos') return 'ज़रूरत पड़ने पर (SOS)';
-      if (med.slotMode === 'hourly') return `हर ${med.hourlyGap || 6} घंटे बाद`;
-      const slots = med.slotMode === 'all4' ? ['morning', 'afternoon', 'evening', 'night'] : (med.selectedSlots || ['morning']);
-      const names = slots.map(s => SLOT_DEFS.find(d => d.id === s)?.label || s).join(', ');
-      const gapText = med.gapDays > 1 ? ` · हर ${med.gapDays} दिन` : '';
-      return `दिन में ${slots.length} बार (${names})${gapText}`;
-    }
-
-    function pillSvgPlaceholder() {
-      return `
-        <svg class="w-8 h-8 text-brand/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/>
-          <line x1="9.5" y1="8.5" x2="14.5" y2="15.5"/>
-        </svg>
-      `;
-    }
-
-    // ---------- Load / Save Data ----------
-    function loadData() {
-      try {
-        const savedSettings = localStorage.getItem(SETTINGS_KEY);
-        if (savedSettings) {
-          settings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
-        }
-      } catch (e) { console.error(e); }
-
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state.medicines = JSON.parse(raw);
-        } else {
-          // Pre-load ONE clean sample medicine: Disprin
-          state.medicines = [
-            {
-              id: 'sample-disprin-1',
-              name: 'Disprin',
-              typeId: 'Tablet',
-              rule: 'खाली पेट',
-              slotMode: 'slots',
-              selectedSlots: ['morning'],
-              customTimes: { morning: '', afternoon: '', evening: '', night: '' },
-              hourlyGap: 6,
-              gapDays: 1,
-              dose: '1',
-              stock: 5,
-              startDate: getTodayISO(),
-              durationDays: 5,
-              endDate: addDaysISO(getTodayISO(), 5),
-              voiceNote: '',
-              photoData: null,
-              status: 'active',
-              completedDate: null,
-              takenLog: {} // { '2026-12-21_morning': true }
-            }
-          ];
-          saveData();
-        }
-      } catch (e) {
-        console.error(e);
-        state.medicines = [];
-      }
-    }
-
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.medicines));
-      } catch (e) {
-        showToast('स्टोरेज भर गया है, कृपया छोटी फ़ोटो उपयोग करें।');
-      }
-    }
-
-    function saveSettingsFromUI() {
-      settings.autoVoice = document.getElementById('setting-auto-voice').checked;
-      settings.defaultTimes.morning = document.getElementById('def-time-morning').value || '08:00';
-      settings.defaultTimes.afternoon = document.getElementById('def-time-afternoon').value || '13:30';
-      settings.defaultTimes.evening = document.getElementById('def-time-evening').value || '18:30';
-      settings.defaultTimes.night = document.getElementById('def-time-night').value || '21:30';
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      renderSchedule();
-      showToast('सेटिंग्स सेव हो गईं।');
-    }
-
-    // ---------- Toast with Undo ----------
-    function showToast(msg, onUndo = null) {
-      const container = document.getElementById('toast-container');
-      const msgEl = document.getElementById('toast-message');
-      const undoBtn = document.getElementById('toast-undo-btn');
-
-      msgEl.textContent = msg;
-      undoCallback = onUndo;
-      if (onUndo) {
-        undoBtn.classList.remove('hidden');
-        undoBtn.onclick = () => {
-          onUndo();
-          container.classList.add('hidden');
-          clearTimeout(toastTimer);
-        };
-      } else {
-        undoBtn.classList.add('hidden');
-      }
-
-      container.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        container.classList.add('hidden');
-      }, onUndo ? 5500 : 2800);
-    }
-
-    // ---------- Navigation Views ----------
-    function openView(viewName) {
-      ['home', 'history', 'parchi', 'settings'].forEach(v => {
-        const el = document.getElementById('view-' + v);
-        if (el) el.classList.toggle('hidden', v !== viewName);
-      });
-      document.getElementById('fab-add').classList.toggle('hidden', viewName !== 'home');
-
-      if (viewName === 'home') renderSchedule();
-      if (viewName === 'history') renderHistory();
-      if (viewName === 'parchi') renderParchi();
-      if (viewName === 'settings') {
-        document.getElementById('setting-auto-voice').checked = !!settings.autoVoice;
-        document.getElementById('def-time-morning').value = settings.defaultTimes.morning;
-        document.getElementById('def-time-afternoon').value = settings.defaultTimes.afternoon;
-        document.getElementById('def-time-evening').value = settings.defaultTimes.evening;
-        document.getElementById('def-time-night').value = settings.defaultTimes.night;
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ---------- Render Home Schedule ----------
-    function renderSchedule() {
-      const today = getTodayISO();
-      document.getElementById('today-date-badge').textContent = 'आज: ' + formatDateHI(today);
-
-      const activeMeds = state.medicines.filter(m => m.status === 'active');
-      document.getElementById('active-count-badge').textContent = `${activeMeds.length} चालू दवाएं`;
-
-      const container = document.getElementById('schedule-container');
-      const completeWrap = document.getElementById('complete-course-wrapper');
-
-      if (activeMeds.length === 0) {
-        completeWrap.classList.add('hidden');
-        container.innerHTML = `
-          <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
-            <div class="text-4xl mb-2">💊</div>
-            <h3 class="text-lg font-extrabold text-slate-800">कोई चालू दवा नहीं है</h3>
-            <p class="text-sm text-slate-500 mt-1">नीचे <strong>"+ नई दवा जोड़ें"</strong> बटन दबाकर शुरुआत करें।</p>
-          </div>
-        `;
-        return;
-      }
-
-      completeWrap.classList.remove('hidden');
-
-      const groups = [
-        { id: 'morning', title: `सुबह — ${settings.defaultTimes.morning}`, icon: '🌅' },
-        { id: 'afternoon', title: `दोपहर — ${settings.defaultTimes.afternoon}`, icon: '☀️' },
-        { id: 'evening', title: `शाम — ${settings.defaultTimes.evening}`, icon: '🌇' },
-        { id: 'night', title: `रात — ${settings.defaultTimes.night}`, icon: '🌙' },
-        { id: 'hourly', title: 'हर कुछ घंटे बाद', icon: '⏱️' },
-        { id: 'sos', title: 'ज़रूरत पड़ने पर (SOS)', icon: '🩺' }
-      ];
-
-      let html = '';
-      groups.forEach(group => {
-        const medsInGroup = activeMeds.filter(med => {
-          if (group.id === 'sos') return med.slotMode === 'sos';
-          if (group.id === 'hourly') return med.slotMode === 'hourly';
-          if (med.slotMode === 'all4') return true;
-          if (med.slotMode === 'slots') return (med.selectedSlots || []).includes(group.id);
-          return false;
-        });
-
-        if (medsInGroup.length === 0) return;
-
-        html += `
-          <div>
-            <div class="flex items-center gap-1.5 mb-2 px-1">
-              <span class="text-base">${group.icon}</span>
-              <h2 class="text-sm font-extrabold text-brand-dark">${group.title}</h2>
-            </div>
-            <div class="space-y-2.5">
-        `;
-
-        medsInGroup.forEach(med => {
-          const logKey = `${today}_${group.id}`;
-          const isTaken = !!(med.takenLog && med.takenLog[logKey]);
-          const dayNum = daysElapsed(med.startDate);
-          const slotTimeDisplay = ['morning','afternoon','evening','night'].includes(group.id)
-            ? getSlotTime(med, group.id)
-            : '';
-
-          html += `
-            <div class="bg-white rounded-2xl border ${isTaken ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} shadow-sm p-3.5 transition">
-              <div class="flex items-start gap-3">
-                <!-- Thumbnail -->
-                <div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center overflow-hidden shrink-0">
-                  ${med.photoData ? `<img src="${med.photoData}" alt="${med.name}" class="w-full h-full object-cover" />` : pillSvgPlaceholder()}
-                </div>
-
-                <!-- Details (Exact requested format) -->
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-start justify-between gap-2">
-                    <h3 class="text-lg font-extrabold text-slate-900 leading-tight truncate">
-                      ${med.name} <span class="text-sm font-semibold text-slate-500">${med.typeId}</span>
-                    </h3>
-                    ${isTaken ? '<span class="shrink-0 text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ ली गई</span>' : (slotTimeDisplay ? `<span class="shrink-0 text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">${slotTimeDisplay}</span>` : '')}
-                  </div>
-                  <p class="text-sm font-bold text-brand-dark mt-1 leading-snug">
-                    ${buildAutoFrequencyText(med)}
-                  </p>
-                  <p class="text-sm font-semibold text-slate-700 leading-snug">
-                    ${med.rule}${med.dose ? ` · मात्रा: ${med.dose}` : ''}
-                  </p>
-                  <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                    <span class="text-xs font-extrabold ${med.stock <= 3 ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-slate-700 bg-slate-100 border-slate-200'} px-2 py-0.5 rounded-lg border">
-                      बाकी स्टॉक: ${med.stock}
-                    </span>
-                    ${med.durationDays ? `<span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">दिन ${Math.min(dayNum, med.durationDays)} / ${med.durationDays}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Action Row: Clean, Essential Buttons -->
-              <div class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-slate-100">
-                <button onclick="toggleTaken('${med.id}', '${group.id}')" class="py-2 rounded-xl text-xs font-extrabold transition ${isTaken ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-brand text-white hover:bg-brand-dark'}">
-                  ${isTaken ? 'Undo (आज)' : '✓ ली गई'}
-                </button>
-                <button onclick="markMedicineCompleted('${med.id}')" class="py-2 rounded-xl text-xs font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition">
-                  दवा पूरी
-                </button>
-                <button onclick="openAddEditModal('${med.id}')" class="py-2 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition">
-                  फ़ोटो / संपादन
-                </button>
-              </div>
-            </div>
-          `;
-        });
-
-        html += `</div></div>`;
-      });
-
-      container.innerHTML = html;
-    }
-
-    // ---------- Dose Taken / Undo ----------
-    function toggleTaken(medId, slotId) {
-      const med = state.medicines.find(m => m.id === medId);
-      if (!med) return;
-      const key = `${getTodayISO()}_${slotId}`;
-      med.takenLog = med.takenLog || {};
-
-      if (med.takenLog[key]) {
-        delete med.takenLog[key];
-        med.stock = Number(med.stock || 0) + 1;
-        showToast(`${med.name}: आज की खुराक वापस Undo की गई।`);
-      } else {
-        med.takenLog[key] = true;
-        med.stock = Math.max(0, Number(med.stock || 0) - 1);
-        showToast(`${med.name}: ली गई दर्ज हुई (बाकी स्टॉक: ${med.stock})`);
-      }
-      saveData();
-      renderSchedule();
-    }
-
-    // ---------- Per-Medicine Completed ----------
-    function markMedicineCompleted(medId) {
-      const med = state.medicines.find(m => m.id === medId);
-      if (!med) return;
-      const prevStatus = med.status;
-      const prevDate = med.completedDate;
-      med.status = 'completed';
-      med.completedDate = getTodayISO();
-      saveData();
-      renderSchedule();
-      showToast(`"${med.name}" पूरी हो गई और हिस्ट्री में भेज दी गई।`, () => {
-        med.status = prevStatus;
-        med.completedDate = prevDate;
-        saveData();
-        renderSchedule();
-      });
-    }
-
-    // ---------- Complete Entire Course ----------
-    function openCompleteCourseConfirm() {
-      const active = state.medicines.filter(m => m.status === 'active');
-      if (active.length === 0) return;
-
-      document.getElementById('confirm-icon').textContent = '✅';
-      document.getElementById('confirm-title').textContent = 'पूरा कोर्स समाप्त करें?';
-      document.getElementById('confirm-text').textContent = `क्या आप शेष सभी ${active.length} चालू दवाओं को समाप्त कर पुरानी दवाएं / हिस्ट्री में भेजना चाहते हैं?`;
-      const okBtn = document.getElementById('confirm-ok-btn');
-      okBtn.className = 'py-3 rounded-2xl bg-brand hover:bg-brand-dark text-white font-extrabold text-sm shadow-sm transition';
-      okBtn.textContent = 'हाँ, समाप्त करें';
-      okBtn.onclick = () => {
-        const ids = active.map(m => m.id);
-        const today = getTodayISO();
-        active.forEach(m => {
-          m.status = 'completed';
-          m.completedDate = today;
-        });
-        saveData();
-        closeConfirmModal();
-        renderSchedule();
-        showToast(`सभी ${ids.length} दवाएं हिस्ट्री में सुरक्षित कर दी गईं।`, () => {
-          state.medicines.forEach(m => {
-            if (ids.includes(m.id)) {
-              m.status = 'active';
-              m.completedDate = null;
-            }
-          });
-          saveData();
-          renderSchedule();
-        });
-      };
-      document.getElementById('modal-confirm').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('modal-confirm').classList.add('hidden');
-    }
-
-    // ---------- Add / Edit Modal Logic ----------
-    function openAddEditModal(medId = null) {
-      const titleEl = document.getElementById('modal-med-title');
-      const delBtn = document.getElementById('btn-delete-med');
-
-      if (medId) {
-        const med = state.medicines.find(m => m.id === medId);
-        if (!med) return;
-        titleEl.textContent = 'दवा संपादित करें';
-        delBtn.classList.remove('hidden');
-        document.getElementById('form-med-id').value = med.id;
-        document.getElementById('form-name').value = med.name;
-        document.getElementById('form-dose').value = med.dose || '1';
-        document.getElementById('form-stock').value = med.stock ?? 10;
-        document.getElementById('form-gap-days').value = med.gapDays || 1;
-        document.getElementById('form-start-date').value = med.startDate || getTodayISO();
-        document.getElementById('form-duration-days').value = med.durationDays || 5;
-        document.getElementById('form-voice-note').value = med.voiceNote || '';
-
-        formState = {
-          typeId: med.typeId || 'Tablet',
-          rule: med.rule || 'खाने के बाद',
-          slotMode: med.slotMode || 'slots',
-          selectedSlots: [...(med.selectedSlots || ['morning'])],
-          customTimes: { morning: '', afternoon: '', evening: '', night: '', ...(med.customTimes || {}) },
-          hourlyGap: med.hourlyGap || 6,
-          photoData: med.photoData || null
-        };
-      } else {
-        titleEl.textContent = '+ नई दवा जोड़ें';
-        delBtn.classList.add('hidden');
-        document.getElementById('form-med-id').value = '';
-        document.getElementById('form-name').value = '';
-        document.getElementById('form-dose').value = '1';
-        document.getElementById('form-stock').value = '10';
-        document.getElementById('form-gap-days').value = '1';
-        document.getElementById('form-start-date').value = getTodayISO();
-        document.getElementById('form-duration-days').value = '5';
-        document.getElementById('form-voice-note').value = '';
-
-        formState = {
-          typeId: 'Tablet',
-          rule: 'खाने के बाद',
-          slotMode: 'slots',
-          selectedSlots: ['morning'],
-          customTimes: { morning: '', afternoon: '', evening: '', night: '' },
-          hourlyGap: 6,
-          photoData: null
-        };
-      }
-
-      syncFormUI();
-      document.getElementById('modal-medicine').classList.remove('hidden');
-    }
-
-    function closeAddEditModal() {
-      document.getElementById('modal-medicine').classList.add('hidden');
-    }
-
-    function syncFormUI() {
-      document.getElementById('form-type-label').textContent = getTypeDisplay(formState.typeId);
-      document.getElementById('form-rule-label').textContent = formState.rule;
-
-      // Slot summary
-      let summary = '';
-      if (formState.slotMode === 'all4') summary = 'चारों बार (सुबह, दोपहर, शाम, रात)';
-      else if (formState.slotMode === 'sos') summary = 'ज़रूरत पड़ने पर (SOS)';
-      else if (formState.slotMode === 'hourly') summary = `हर ${formState.hourlyGap} घंटे बाद`;
-      else {
-        summary = formState.selectedSlots.map(s => {
-          const def = SLOT_DEFS.find(d => d.id === s);
-          const t = formState.customTimes[s] || settings.defaultTimes[s];
-          return `${def ? def.label : s} (${t})`;
-        }).join(', ');
-      }
-      document.getElementById('form-slot-summary').textContent = summary;
-
-      // Photo preview
-      const box = document.getElementById('form-photo-preview-box');
-      const actions = document.getElementById('form-photo-actions');
-      if (formState.photoData) {
-        box.innerHTML = `<img src="${formState.photoData}" class="w-full h-full object-cover" />`;
-        actions.classList.remove('hidden');
-      } else {
-        box.innerHTML = pillSvgPlaceholder();
-        actions.classList.add('hidden');
-      }
-
-      highlightGapChips();
-      highlightDurChips();
-      updateEndDatePreview();
-    }
-
-    function setGapDays(d) {
-      document.getElementById('form-gap-days').value = d;
-      highlightGapChips();
-    }
-    function highlightGapChips() {
-      const val = String(document.getElementById('form-gap-days').value);
-      document.querySelectorAll('.gap-chip').forEach(btn => {
-        const active = btn.dataset.gap === val;
-        btn.className = active
-          ? 'gap-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition bg-brand text-white border-brand'
-          : 'gap-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition bg-white text-slate-700 border-slate-200';
-      });
-    }
-
-    function setDurationDays(d) {
-      document.getElementById('form-duration-days').value = d;
-      highlightDurChips();
-      updateEndDatePreview();
-    }
-    function highlightDurChips() {
-      const val = String(document.getElementById('form-duration-days').value);
-      document.querySelectorAll('.dur-chip').forEach(btn => {
-        const active = btn.dataset.dur === val;
-        btn.className = active
-          ? 'dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition bg-brand text-white border-brand'
-          : 'dur-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition bg-white text-slate-700 border-slate-200';
-      });
-    }
-    function updateEndDatePreview() {
-      const start = document.getElementById('form-start-date').value || getTodayISO();
-      const days = Math.max(1, Number(document.getElementById('form-duration-days').value || 1));
-      const end = addDaysISO(start, days);
-      document.getElementById('form-end-date-preview').textContent = `समाप्ति तारीख: ${formatDateHI(end)} (कुल ${days} दिन)`;
-    }
-
-    // ---------- Sub-Popup Pickers (Type / Rule / Slot) ----------
-    function openPicker(kind) {
-      const title = document.getElementById('picker-title');
-      const body = document.getElementById('picker-body');
-
-      if (kind === 'type') {
-        title.textContent = 'दवा का प्रकार चुनें';
-        body.innerHTML = MEDICINE_TYPES.map(t => `
-          <button type="button" onclick="selectType('${t.id}')" class="w-full text-left px-4 py-3 rounded-2xl border-2 font-extrabold text-base flex items-center justify-between transition ${formState.typeId === t.id ? 'bg-emerald-50 border-brand text-brand-dark' : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'}">
-            <span>${t.hi} <span class="text-xs font-semibold text-slate-500">(${t.en})</span></span>
-            ${formState.typeId === t.id ? '<span class="text-brand">✓</span>' : ''}
-          </button>
-        `).join('');
-      } else if (kind === 'rule') {
-        title.textContent = 'खाने का नियम चुनें';
-        body.innerHTML = ['खाली पेट', 'खाने के बाद'].map(r => `
-          <button type="button" onclick="selectRule('${r}')" class="w-full text-left px-4 py-4 rounded-2xl border-2 font-extrabold text-lg flex items-center justify-between transition ${formState.rule === r ? 'bg-amber-50 border-amber-500 text-amber-950' : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'}">
-            <span>${r}</span>
-            ${formState.rule === r ? '<span class="text-amber-600">✓</span>' : ''}
-          </button>
-        `).join('');
-      } else if (kind === 'slot') {
-        title.textContent = 'समय चुनें (Slot)';
-        renderSlotPickerBody(body);
-      }
-
-      document.getElementById('modal-picker').classList.remove('hidden');
-    }
-
-    function renderSlotPickerBody(body) {
-      let html = `
-        <div class="space-y-2 mb-3">
-          <p class="text-xs font-bold text-slate-500">एक या अधिक समय चुनें (वैकल्पिक अलार्म टाइम के साथ):</p>
-      `;
-
-      SLOT_DEFS.forEach(s => {
-        const active = formState.slotMode === 'all4' || (formState.slotMode === 'slots' && formState.selectedSlots.includes(s.id));
-        const valTime = formState.customTimes[s.id] || '';
-        html += `
-          <div class="p-2.5 rounded-2xl border-2 ${active ? 'bg-emerald-50 border-brand' : 'bg-white border-slate-200'} flex items-center justify-between gap-2">
-            <button type="button" onclick="toggleSlotSelection('${s.id}')" class="flex-1 text-left font-extrabold text-base ${active ? 'text-brand-dark' : 'text-slate-800'} flex items-center gap-2">
-              <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs ${active ? 'bg-brand border-brand text-white' : 'border-slate-300'}">${active ? '✓' : ''}</span>
-              <span>${s.label}</span>
-            </button>
-            <input type="time" value="${valTime}" onchange="formState.customTimes['${s.id}']=this.value" class="text-xs font-bold border border-slate-300 rounded-xl px-2 py-1.5 bg-white" title="खाली छोड़ने पर ${settings.defaultTimes[s.id]}" />
-          </div>
-        `;
-      });
-
-      html += `</div><div class="border-t border-slate-200 pt-3 space-y-2">`;
-
-      html += `
-        <button type="button" onclick="setSlotMode('all4')" class="w-full text-left px-4 py-3 rounded-2xl border-2 font-extrabold text-sm flex justify-between items-center ${formState.slotMode === 'all4' ? 'bg-emerald-50 border-brand text-brand-dark' : 'bg-white border-slate-200 text-slate-800'}">
-          <span>चारों बार (सुबह, दोपहर, शाम, रात)</span>
-          ${formState.slotMode === 'all4' ? '<span>✓</span>' : ''}
-        </button>
-        <button type="button" onclick="setSlotMode('sos')" class="w-full text-left px-4 py-3 rounded-2xl border-2 font-extrabold text-sm flex justify-between items-center ${formState.slotMode === 'sos' ? 'bg-amber-50 border-amber-500 text-amber-900' : 'bg-white border-slate-200 text-slate-800'}">
-          <span>ज़रूरत पड़ने पर (SOS / लक्षण आने पर)</span>
-          ${formState.slotMode === 'sos' ? '<span>✓</span>' : ''}
-        </button>
-        <div class="p-3 rounded-2xl border-2 ${formState.slotMode === 'hourly' ? 'bg-emerald-50 border-brand' : 'bg-white border-slate-200'}">
-          <button type="button" onclick="setSlotMode('hourly')" class="w-full text-left font-extrabold text-sm text-slate-800 flex justify-between items-center">
-            <span>हर कुछ घंटे बाद</span>
-            ${formState.slotMode === 'hourly' ? '<span class="text-brand">✓</span>' : ''}
-          </button>
-          <div class="flex gap-1.5 mt-2">
-            ${[4, 6, 8, 12].map(h => `
-              <button type="button" onclick="formState.slotMode='hourly'; formState.hourlyGap=${h}; renderSlotPickerBody(document.getElementById('picker-body'));" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold border ${formState.slotMode === 'hourly' && formState.hourlyGap === h ? 'bg-brand text-white border-brand' : 'bg-white text-slate-700 border-slate-300'}">
-                ${h} घंटे
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      </div>
-      <button type="button" onclick="closePicker(); syncFormUI();" class="mt-4 w-full bg-brand hover:bg-brand-dark text-white font-extrabold text-base py-3 rounded-2xl shadow-md">
-        चयन पक्का करें
-      </button>
-      `;
-
-      body.innerHTML = html;
-    }
-
-    function toggleSlotSelection(slotId) {
-      if (formState.slotMode !== 'slots') {
-        formState.slotMode = 'slots';
-        formState.selectedSlots = [slotId];
-      } else {
-        if (formState.selectedSlots.includes(slotId)) {
-          if (formState.selectedSlots.length > 1) {
-            formState.selectedSlots = formState.selectedSlots.filter(s => s !== slotId);
+    function defaultState() {
+      return {
+        patient: { name: '', age: '', blood: '', allergies: '', history: '' },
+        contacts: { doctor: '', family: '', ambulance: '108' },
+        settings: { caretakerWa: '', emitraWa: '' },
+        cards: {
+          aadhaar: { number: '', pdfName: '' },
+          rghs: { number: '', pdfName: '' },
+          echs: { number: '', pdfName: '' }
+        },
+        medicines: [
+          {
+            id: '1',
+            name: 'Disprin Tablet',
+            time: '08:00',
+            rule: 'दिन में 1 बार (सुबह) · खाली पेट · मात्रा: 1',
+            stock: 5,
+            day: 1,
+            totalDays: 5,
+            taken: false,
+            hasPhoto: false
           }
-        } else {
-          formState.selectedSlots.push(slotId);
-        }
+        ],
+        historyLog: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
       }
-      renderSlotPickerBody(document.getElementById('picker-body'));
     }
 
-    function setSlotMode(mode) {
-      formState.slotMode = mode;
-      renderSlotPickerBody(document.getElementById('picker-body'));
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
     }
 
-    function selectType(typeId) {
-      formState.typeId = typeId;
-      closePicker();
-      syncFormUI();
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('DawaSaathiVault', 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('files')) d.createObjectStore('files', { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = reject;
+      });
     }
 
-    function selectRule(rule) {
-      formState.rule = rule;
-      closePicker();
-      syncFormUI();
-    }
-
-    function closePicker() {
-      document.getElementById('modal-picker').classList.add('hidden');
-    }
-
-    // ---------- Photo Upload with Client-Side Compression ----------
-    function handlePhotoUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
+    function compressImage(file, maxW = 1000, quality = 0.72) {
+      return new Promise((resolve) => {
         const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxW = 500;
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
           const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          formState.photoData = canvas.toDataURL('image/jpeg', 0.72);
-          syncFormUI();
+          canvas.toBlob((blob) => {
+            URL.revokeObjectURL(url);
+            resolve(blob || file);
+          }, 'image/jpeg', quality);
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
     }
 
-    function removeFormPhoto() {
-      formState.photoData = null;
-      syncFormUI();
+    function putFile(id, blob, name, type) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').put({ id, blob, name, type, ts: Date.now() });
+        tx.oncomplete = resolve;
+        tx.onerror = reject;
+      });
     }
 
-    // ---------- Voice Tag (TTS & Optional Dictation inside Rule box) ----------
-    function speakHindi(text) {
-      if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'hi-IN';
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
-      } catch (e) { console.error(e); }
+    function getFile(id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
     }
 
-    function previewVoiceTag() {
-      const name = document.getElementById('form-name').value.trim() || 'आपकी दवा';
-      const note = document.getElementById('form-voice-note').value.trim();
-      const dose = document.getElementById('form-dose').value.trim() || '1';
-      const text = note || `${name}, ${formState.rule}, ${dose} मात्रा लें।`;
-      speakHindi(text);
+    function getAllSlips() {
+      return new Promise((resolve) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').getAll();
+        req.onsuccess = () => resolve((req.result || []).filter(f => f.id.startsWith('slip_')));
+        req.onerror = () => resolve([]);
+      });
     }
 
-    function startVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('इस ब्राउज़र में बोलकर लिखने की सुविधा उपलब्ध नहीं है। आप टाइप कर सकते हैं।');
-        return;
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (id === 'patientModal') {
+        pName.value = state.patient.name || '';
+        pAge.value = state.patient.age || '';
+        pBlood.value = state.patient.blood || '';
+        pAllergies.value = state.patient.allergies || '';
+        pHistory.value = state.patient.history || '';
+        cDoctor.value = state.contacts.doctor || '';
+        cFamily.value = state.contacts.family || '';
+        cAmbulance.value = state.contacts.ambulance || '';
       }
-      const btn = document.getElementById('btn-voice-dictate');
-      const recognition = new SR();
-      recognition.lang = 'hi-IN';
-      btn.textContent = 'सुन रहा हूँ...';
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById('form-voice-note').value = transcript;
-        btn.textContent = '🎙️ बोलकर लिखें';
-      };
-      recognition.onerror = () => {
-        btn.textContent = '🎙️ बोलकर लिखें';
-        showToast('आवाज़ साफ़ नहीं मिली, फिर प्रयास करें।');
-      };
-      recognition.onend = () => {
-        btn.textContent = '🎙️ बोलकर लिखें';
-      };
-      recognition.start();
+      if (id === 'cardsModal') renderCards();
+      if (id === 'slipsModal') renderSlips();
+      if (id === 'settingsModal') {
+        sCaretaker.value = state.settings.caretakerWa || '';
+        sEmitra.value = state.settings.emitraWa || '';
+      }
     }
 
-    // ---------- Save / Delete Medicine ----------
-    function saveMedicine() {
-      const name = document.getElementById('form-name').value.trim();
-      if (!name) {
-        showToast('कृपया दवा का नाम लिखें।');
-        document.getElementById('form-name').focus();
-        return;
-      }
-
-      const id = document.getElementById('form-med-id').value;
-      const startDate = document.getElementById('form-start-date').value || getTodayISO();
-      const durationDays = Math.max(1, Number(document.getElementById('form-duration-days').value || 1));
-
-      const medObj = {
-        id: id || ('med-' + Date.now()),
-        name,
-        typeId: formState.typeId,
-        rule: formState.rule,
-        slotMode: formState.slotMode,
-        selectedSlots: [...formState.selectedSlots],
-        customTimes: { ...formState.customTimes },
-        hourlyGap: formState.hourlyGap,
-        gapDays: Math.max(1, Number(document.getElementById('form-gap-days').value || 1)),
-        dose: document.getElementById('form-dose').value.trim() || '1',
-        stock: Math.max(0, Number(document.getElementById('form-stock').value || 0)),
-        startDate,
-        durationDays,
-        endDate: addDaysISO(startDate, durationDays),
-        voiceNote: document.getElementById('form-voice-note').value.trim(),
-        photoData: formState.photoData,
-        status: 'active',
-        completedDate: null,
-        takenLog: {}
-      };
-
-      if (id) {
-        const idx = state.medicines.findIndex(m => m.id === id);
-        if (idx !== -1) {
-          medObj.takenLog = state.medicines[idx].takenLog || {};
-          medObj.status = state.medicines[idx].status || 'active';
-          state.medicines[idx] = medObj;
-        }
-        showToast(`"${name}" अपडेट हो गई।`);
-      } else {
-        state.medicines.push(medObj);
-        showToast(`"${name}" जोड़ी गई।`);
-      }
-
-      saveData();
-      closeAddEditModal();
-      renderSchedule();
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
     }
 
-    function deleteCurrentMedicine() {
-      const id = document.getElementById('form-med-id').value;
+    function savePatient() {
+      state.patient = {
+        name: pName.value.trim(),
+        age: pAge.value.trim(),
+        blood: pBlood.value.trim(),
+        allergies: pAllergies.value.trim(),
+        history: pHistory.value.trim()
+      };
+      state.contacts = {
+        doctor: cDoctor.value.trim(),
+        family: cFamily.value.trim(),
+        ambulance: cAmbulance.value.trim()
+      };
+      saveState();
+      renderAll();
+      closeModal('patientModal');
+    }
+
+    function saveSettings() {
+      state.settings.caretakerWa = sCaretaker.value.replace(/\D/g, '');
+      state.settings.emitraWa = sEmitra.value.replace(/\D/g, '');
+      saveState();
+      closeModal('settingsModal');
+    }
+
+    async function renderCards() {
+      const wrap = document.getElementById('cardsList');
+      wrap.innerHTML = '';
+      for (const c of CARDS) {
+        const info = state.cards[c.id] || { number: '', pdfName: '' };
+        const imgRec = await getFile(`card_img_${c.id}`);
+        const pdfRec = await getFile(`card_pdf_${c.id}`);
+        const imgUrl = imgRec ? URL.createObjectURL(imgRec.blob) : '';
+
+        const box = document.createElement('div');
+        box.className = 'border rounded-xl p-3 bg-slate-50 space-y-2';
+        box.innerHTML = `
+          <div class="font-semibold text-sm">${c.label}</div>
+          <input value="${info.number || ''}" onchange="setCardNum('${c.id}', this.value)" placeholder="कार्ड नंबर" class="w-full border rounded-lg px-3 py-1.5 text-sm bg-white" />
+          ${imgUrl ? `<img src="${imgUrl}" class="w-full h-32 object-cover rounded-lg border" />` : ''}
+          <div class="flex flex-wrap gap-2 text-xs">
+            <label class="bg-white border px-2.5 py-1.5 rounded-lg cursor-pointer">
+              फ़ोटो ${imgRec ? '✓' : '+'}
+              <input type="file" accept="image/*" class="hidden" onchange="uploadCardFile('${c.id}', 'img', event)" />
+            </label>
+            <label class="bg-white border px-2.5 py-1.5 rounded-lg cursor-pointer">
+              PDF ${pdfRec ? '✓' : '+'}
+              <input type="file" accept="application/pdf" class="hidden" onchange="uploadCardFile('${c.id}', 'pdf', event)" />
+            </label>
+            ${pdfRec ? `<button onclick="sendPdfToEmitra('${c.id}')" class="bg-amber-600 text-white px-2.5 py-1.5 rounded-lg font-semibold">ई-मित्र को PDF भेजें</button>` : ''}
+          </div>
+          ${pdfRec ? `<div class="text-[11px] text-slate-600">PDF: ${pdfRec.name}</div>` : ''}
+        `;
+        wrap.appendChild(box);
+      }
+    }
+
+    function setCardNum(id, val) {
+      state.cards[id] = { ...(state.cards[id] || {}), number: val.trim() };
+      saveState();
+    }
+
+    async function uploadCardFile(id, kind, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const blob = kind === 'img' ? await compressImage(file) : file;
+      await putFile(`card_${kind}_${id}`, blob, file.name, blob.type || file.type);
+      if (kind === 'pdf') {
+        state.cards[id] = { ...(state.cards[id] || {}), pdfName: file.name };
+        saveState();
+      }
+      renderCards();
+    }
+
+    async function sendPdfToEmitra(id) {
+      const rec = await getFile(`card_pdf_${id}`);
+      if (!rec) return alert('पहले PDF अपलोड करें।');
+      const file = new File([rec.blob], rec.name || `${id}.pdf`, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: `${id.toUpperCase()} PDF`, files: [file] });
+          return;
+        } catch {}
+      }
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      const wa = state.settings.emitraWa;
+      const msg = encodeURIComponent(`नमस्ते, कृपया ${id.toUpperCase()} (${state.cards[id]?.number || ''}) की PDF की प्रिंट/हार्ड कॉपी तैयार करें।`);
+      window.open(wa ? `https://wa.me/${wa}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    async function uploadSlips(event) {
+      for (const f of Array.from(event.target.files || [])) {
+        const blob = await compressImage(f);
+        await putFile(`slip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, blob, f.name, 'image/jpeg');
+      }
+      renderSlips();
+    }
+
+    async function renderSlips() {
+      const slips = await getAllSlips();
+      const grid = document.getElementById('slipsGrid');
+      grid.innerHTML = slips.length ? '' : '<p class="text-xs text-slate-500 col-span-2">कोई पर्ची सेव नहीं है।</p>';
+      for (const s of slips) {
+        const url = URL.createObjectURL(s.blob);
+        const card = document.createElement('div');
+        card.className = 'border rounded-xl overflow-hidden bg-slate-50';
+        card.innerHTML = `<img src="${url}" class="w-full h-40 object-cover" /><div class="p-1.5 text-[11px] truncate">${s.name}</div>`;
+        grid.appendChild(card);
+      }
+    }
+
+    function openMedModal(id = '') {
       const med = state.medicines.find(m => m.id === id);
-      if (!med) return;
-
-      document.getElementById('confirm-icon').textContent = '🗑️';
-      document.getElementById('confirm-title').textContent = 'दवा हटाएं?';
-      document.getElementById('confirm-text').textContent = `क्या आप "${med.name}" को स्थायी रूप से हटाना चाहते हैं?`;
-      const okBtn = document.getElementById('confirm-ok-btn');
-      okBtn.className = 'py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm transition';
-      okBtn.textContent = 'हाँ, हटाएं';
-      okBtn.onclick = () => {
-        state.medicines = state.medicines.filter(m => m.id !== id);
-        saveData();
-        closeConfirmModal();
-        closeAddEditModal();
-        renderSchedule();
-        showToast(`"${med.name}" हटाई गई।`);
-      };
-      document.getElementById('modal-confirm').classList.remove('hidden');
+      mId.value = med?.id || '';
+      mName.value = med?.name || '';
+      mTime.value = med?.time || '08:00';
+      mStock.value = med?.stock ?? 5;
+      mRule.value = med?.rule || '';
+      mPhoto.value = '';
+      openModal('medModal');
     }
 
-    // ---------- History View ----------
-    function switchHistoryTab(tab) {
-      state.historyTab = tab;
-      document.getElementById('tab-hist-active').className = tab === 'active'
-        ? 'py-2.5 rounded-xl font-extrabold text-sm transition bg-white text-brand-dark shadow-sm'
-        : 'py-2.5 rounded-xl font-extrabold text-sm transition text-slate-600';
-      document.getElementById('tab-hist-past').className = tab === 'past'
-        ? 'py-2.5 rounded-xl font-extrabold text-sm transition bg-white text-brand-dark shadow-sm'
-        : 'py-2.5 rounded-xl font-extrabold text-sm transition text-slate-600';
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const list = state.medicines.filter(m => state.historyTab === 'active' ? m.status === 'active' : m.status === 'completed');
-      const container = document.getElementById('history-list-container');
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-slate-500 text-sm font-bold">
-            ${state.historyTab === 'active' ? 'अभी कोई चालू दवा नहीं है।' : 'पुरानी दवाओं की हिस्ट्री खाली है।'}
-          </div>
-        `;
-        return;
+    async function saveMedicine() {
+      const name = mName.value.trim();
+      if (!name) return;
+      const id = mId.value || String(Date.now());
+      const existing = state.medicines.find(m => m.id === id);
+      let hasPhoto = existing?.hasPhoto || false;
+      const file = mPhoto.files?.[0];
+      if (file) {
+        const blob = await compressImage(file, 600, 0.72);
+        await putFile(`med_img_${id}`, blob, file.name, 'image/jpeg');
+        hasPhoto = true;
       }
-
-      container.innerHTML = list.map(med => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-start gap-3">
-          <div class="w-14 h-14 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center overflow-hidden shrink-0">
-            ${med.photoData ? `<img src="${med.photoData}" class="w-full h-full object-cover" />` : pillSvgPlaceholder()}
-          </div>
-          <div class="flex-1 min-w-0">
-            <h4 class="text-base font-extrabold text-slate-900">${med.name} <span class="text-xs font-semibold text-slate-500">${med.typeId}</span></h4>
-            <p class="text-xs font-bold text-brand-dark mt-0.5">${buildAutoFrequencyText(med)} · ${med.rule}</p>
-            <p class="text-[11px] font-semibold text-slate-500 mt-1">
-              शुरू: ${formatDateHI(med.startDate)} ${med.completedDate ? ` · समाप्त: ${formatDateHI(med.completedDate)}` : ` · अवधि: ${med.durationDays} दिन`}
-            </p>
-            <div class="flex gap-2 mt-2">
-              ${med.status === 'completed'
-                ? `<button onclick="reAddFromHistory('${med.id}')" class="bg-brand text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">↻ फिर से चालू करें</button>`
-                : `<button onclick="openAddEditModal('${med.id}')" class="bg-slate-100 text-slate-800 border border-slate-300 text-xs font-extrabold px-3 py-1.5 rounded-xl">संपादित करें</button>`}
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function reAddFromHistory(medId) {
-      const med = state.medicines.find(m => m.id === medId);
-      if (!med) return;
-      med.status = 'active';
-      med.startDate = getTodayISO();
-      med.endDate = addDaysISO(getTodayISO(), med.durationDays || 5);
-      med.completedDate = null;
-      saveData();
-      renderHistory();
-      showToast(`"${med.name}" फिर से चालू दवाओं में जोड़ दी गई।`);
-    }
-
-    // ---------- Parchi / Print View ----------
-    function renderParchi() {
-      document.getElementById('parchi-date').textContent = 'दिनांक: ' + formatDateHI(getTodayISO());
-      const includeHist = document.getElementById('parchi-include-history').checked;
-      const active = state.medicines.filter(m => m.status === 'active');
-      const past = state.medicines.filter(m => m.status === 'completed');
-
-      let html = `
-        <div>
-          <h3 class="text-sm font-extrabold text-brand-dark border-b border-emerald-200 pb-1 mb-2">चालू दवाएं (${active.length})</h3>
-          ${active.length === 0 ? '<p class="text-xs text-slate-500">कोई चालू दवा नहीं।</p>' : active.map((m, i) => `
-            <div class="py-2 border-b border-slate-100 flex justify-between gap-2 text-xs">
-              <div>
-                <p class="font-extrabold text-sm text-slate-900">${i + 1}. ${m.name} (${m.typeId})</p>
-                <p class="text-slate-700 font-semibold">${buildAutoFrequencyText(m)} · ${m.rule} · मात्रा: ${m.dose}</p>
-              </div>
-              <div class="text-right shrink-0">
-                <p class="font-bold text-slate-800">स्टॉक: ${m.stock}</p>
-                <p class="text-[11px] text-slate-500">${m.durationDays} दिन का कोर्स</p>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-
-      if (includeHist) {
-        html += `
-          <div class="mt-4">
-            <h3 class="text-sm font-extrabold text-slate-700 border-b border-slate-200 pb-1 mb-2">पुरानी दवाएं / हिस्ट्री (${past.length})</h3>
-            ${past.length === 0 ? '<p class="text-xs text-slate-500">हिस्ट्री खाली है।</p>' : past.map((m, i) => `
-              <div class="py-1.5 border-b border-slate-100 text-xs text-slate-600">
-                <strong>${i + 1}. ${m.name} (${m.typeId})</strong> — ${buildAutoFrequencyText(m)}, ${m.rule}
-                <span class="block text-[11px]">समाप्त: ${formatDateHI(m.completedDate)}</span>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      document.getElementById('parchi-content').innerHTML = html;
-    }
-
-    // ---------- Export JSON Backup ----------
-    function exportBackupJSON() {
-      const payload = {
-        app: 'Dawa Saathi',
-        account: 'rsssikar1975@gmail.com',
-        exportedAt: new Date().toISOString(),
-        settings,
-        medicines: state.medicines
+      const next = {
+        id,
+        name,
+        time: mTime.value || '08:00',
+        rule: mRule.value.trim() || 'नियमित मात्रा',
+        stock: Number(mStock.value || 0),
+        day: existing?.day || 1,
+        totalDays: existing?.totalDays || 5,
+        taken: existing?.taken || false,
+        hasPhoto
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      if (existing) state.medicines = state.medicines.map(m => m.id === id ? next : m);
+      else state.medicines.push(next);
+      saveState();
+      renderMedicines();
+      closeModal('medModal');
+    }
+
+    function toggleTaken(id) {
+      const m = state.medicines.find(x => x.id === id);
+      if (!m) return;
+      m.taken = !m.taken;
+      if (m.taken && m.stock > 0) m.stock -= 1;
+      else if (!m.taken) m.stock += 1;
+      saveState();
+      renderMedicines();
+    }
+
+    function completeAllCourse() {
+      if (!state.medicines.length) return;
+      state.historyLog.push({ date: new Date().toISOString(), items: state.medicines });
+      state.medicines = [];
+      saveState();
+      renderMedicines();
+    }
+
+    function sendCaretakerWhatsApp() {
+      const lines = state.medicines.map(m =>
+        `${m.taken ? '✅ ली गई' : '⏳ बाकी'} — ${m.name} (${m.time}) | स्टॉक: ${m.stock}`
+      );
+      const text = [
+        '*Dawa Saathi रिपोर्ट*',
+        `मरीज़: ${state.patient.name || 'मरीज़'}`,
+        `तारीख: ${new Date().toLocaleDateString('hi-IN')}`,
+        '',
+        ...(lines.length ? lines : ['कोई चालू दवा नहीं'])
+      ].join('\n');
+      const wa = state.settings.caretakerWa;
+      window.open(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function testAlarm() {
+      alert('🔔 अलार्म टेस्ट: ' + (state.medicines[0]?.name || 'दवा का समय'));
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `dawa-saathi-backup-${getTodayISO()}.json`;
+      a.download = `dawa-saathi-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast('बैकअप फ़ाइल डाउनलोड हो गई।');
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    // ---------- 15-Second Ringing Bell Alarm System (Web Audio API) ----------
-    function playBellChime() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-
-        [880, 1174.66].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.16 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.75);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.8);
-        });
-      } catch (e) { console.error(e); }
-    }
-
-    function triggerAlarmOverlay(med, slotLabel = 'सुबह') {
-      activeAlarmMedId = med.id;
-      activeAlarmSlot = slotLabel;
-
-      document.getElementById('alarm-med-name').textContent = med.name;
-      document.getElementById('alarm-med-type').textContent = `${getTypeDisplay(med.typeId)} · मात्रा: ${med.dose}`;
-      document.getElementById('alarm-med-rule').textContent = `${slotLabel} · ${med.rule}`;
-      document.getElementById('modal-alarm').classList.remove('hidden');
-
-      let secondsLeft = 15;
-      document.getElementById('alarm-countdown').textContent = `घंटी बज रही है (${secondsLeft} सेकंड)`;
-
-      // Immediately chime + repeat for at least 15 seconds
-      stopAlarmAudio();
-      playBellChime();
-      alarmInterval = setInterval(() => {
-        playBellChime();
-      }, 1500);
-
-      alarmCountdownTimer = setInterval(() => {
-        secondsLeft--;
-        if (secondsLeft > 0) {
-          document.getElementById('alarm-countdown').textContent = `घंटी बज रही है (${secondsLeft} सेकंड)`;
-        } else {
-          document.getElementById('alarm-countdown').textContent = '15 सेकंड अलार्म पूरा — कृपया दबाएं';
-          stopAlarmAudio();
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          renderAll();
+          alert('बैकअप रिस्टोर हो गया।');
+        } catch {
+          alert('अमान्य फ़ाइल।');
         }
-      }, 1000);
-
-      if (settings.autoVoice) {
-        const msg = med.voiceNote || `${med.name} लेने का समय हो गया है। ${med.rule} लें।`;
-        speakHindi(msg);
-      }
-    }
-
-    function stopAlarmAudio() {
-      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
-      if (alarmCountdownTimer) { clearInterval(alarmCountdownTimer); alarmCountdownTimer = null; }
-    }
-
-    function stopAlarmAndMarkTaken() {
-      stopAlarmAudio();
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      document.getElementById('modal-alarm').classList.add('hidden');
-      if (activeAlarmMedId) {
-        const slotMap = { 'सुबह': 'morning', 'दोपहर': 'afternoon', 'शाम': 'evening', 'रात': 'night' };
-        const sId = slotMap[activeAlarmSlot] || 'morning';
-        toggleTaken(activeAlarmMedId, sId);
-      }
-      activeAlarmMedId = null;
-    }
-
-    function snoozeAlarm() {
-      stopAlarmAudio();
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      document.getElementById('modal-alarm').classList.add('hidden');
-      const med = state.medicines.find(m => m.id === activeAlarmMedId);
-      showToast('अलार्म 5 मिनट के लिए स्नूज़ किया गया।');
-      if (med) {
-        setTimeout(() => {
-          triggerAlarmOverlay(med, activeAlarmSlot);
-        }, 5 * 60 * 1000);
-      }
-    }
-
-    function triggerTestAlarm() {
-      const sample = state.medicines.find(m => m.status === 'active') || {
-        id: 'test',
-        name: 'Disprin',
-        typeId: 'Tablet',
-        dose: '1',
-        rule: 'खाली पेट',
-        voiceNote: ''
       };
-      triggerAlarmOverlay(sample, 'सुबह');
+      reader.readAsText(file);
     }
 
-    // Background minute checker (fires when app is open)
-    setInterval(() => {
-      const now = new Date();
-      const hhmm = now.toTimeString().slice(0, 5);
-      if (hhmm === lastCheckedMinute) return;
-      lastCheckedMinute = hhmm;
+    function renderEmergency() {
+      const { doctor, family, ambulance } = state.contacts;
+      const links = [];
+      if (doctor) links.push(`<a href="tel:${doctor}" class="bg-white border border-rose-300 text-rose-900 px-2.5 py-1 rounded-lg text-xs font-semibold">डॉक्टर: ${doctor}</a>`);
+      if (family) links.push(`<a href="tel:${family}" class="bg-white border border-rose-300 text-rose-900 px-2.5 py-1 rounded-lg text-xs font-semibold">परिवार: ${family}</a>`);
+      if (ambulance) links.push(`<a href="tel:${ambulance}" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-xs font-semibold">एम्बुलेंस: ${ambulance}</a>`);
+      document.getElementById('emergencyLinks').innerHTML = links.join('') || '<span class="text-xs text-rose-700">मरीज़ फ़ाइल में जोड़ें</span>';
+    }
 
-      state.medicines.filter(m => m.status === 'active').forEach(med => {
-        const slots = med.slotMode === 'all4' ? ['morning','afternoon','evening','night'] : (med.slotMode === 'slots' ? (med.selectedSlots || []) : []);
-        slots.forEach(s => {
-          if (getSlotTime(med, s) === hhmm) {
-            const label = SLOT_DEFS.find(d => d.id === s)?.label || s;
-            triggerAlarmOverlay(med, label);
-          }
-        });
-      });
-    }, 10000);
+    async function renderMedicines() {
+      const list = document.getElementById('medicineList');
+      document.getElementById('activeBadge').textContent = `${state.medicines.length} चालू दवाएं`;
+      if (!state.medicines.length) {
+        list.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border">कोई चालू दवा नहीं है। "+ नई दवा जोड़ें" दबाएं।</div>';
+        return;
+      }
+      const cards = await Promise.all(state.medicines.map(async (m) => {
+        let thumb = '<div class="w-14 h-14 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 font-bold">💊</div>';
+        if (m.hasPhoto) {
+          const rec = await getFile(`med_img_${m.id}`);
+          if (rec) thumb = `<img src="${URL.createObjectURL(rec.blob)}" class="w-14 h-14 rounded-xl object-cover border" />`;
+        }
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                ${thumb}
+                <div>
+                  <div class="font-bold text-base">${m.name}</div>
+                  <div class="text-xs text-slate-600">${m.rule}</div>
+                  <div class="flex flex-wrap gap-2 mt-2 text-xs">
+                    <span class="bg-slate-100 px-2 py-0.5 rounded">बाकी स्टॉक: ${m.stock}</span>
+                    <span class="bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">दिन ${m.day} / ${m.totalDays}</span>
+                  </div>
+                </div>
+              </div>
+              <span class="text-xs font-semibold bg-slate-100 px-2.5 py-1 rounded-lg">${m.time}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <button onclick="toggleTaken('${m.id}')" class="py-2 rounded-xl font-semibold ${m.taken ? 'bg-green-600 text-white' : 'bg-[#0f6e5c] text-white'}">
+                ${m.taken ? '✓ ली गई' : '✓ ली गई'}
+              </button>
+              <button onclick="toggleTaken('${m.id}')" class="py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                ${m.taken ? 'बाकी करें' : 'दवा पूरी'}
+              </button>
+              <button onclick="openMedModal('${m.id}')" class="py-2 rounded-xl bg-white border font-semibold">
+                फ़ोटो / संपादन
+              </button>
+            </div>
+          </div>
+        `;
+      }));
+      list.innerHTML = cards.join('');
+    }
 
-    // ---------- Initialize App ----------
-    window.onload = function () {
-      loadData();
-      renderSchedule();
-    };
+    function renderAll() {
+      const p = state.patient;
+      const parts = [p.age, p.blood ? `BG ${p.blood}` : '', p.allergies ? `एलर्जी: ${p.allergies}` : ''].filter(Boolean);
+      document.getElementById('headerSubtitle').textContent = p.name ? `${p.name}${parts.length ? ' · ' + parts.join(' · ') : ''}` : 'मरीज़ प्रोफ़ाइल सेट करें';
+      document.getElementById('todayBadge').textContent = `आज: ${new Date().toLocaleDateString('hi-IN')}`;
+      renderEmergency();
+      renderMedicines();
+    }
+
+    initDB().then(renderAll);
   </script>
 </body>
 </html>
-
